@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication Skills - True or False</title>
+    <style>
+        :root { --primary: #1a7e94; --light-blue: #7dd3fc; --bg: #f0f4f8; --white: #ffffff; --success: #2ecc71; --danger: #e74c3c; --exp-bg: #fff9c4; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); margin: 0; padding: 0; padding-top: 150px; }
+        .fixed-header { position: fixed; top: 0; left: 0; right: 0; background: #f0f4f8; padding: 15px 5px; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 800px; margin: 0 auto; padding: 0 10px; }
+        .stat-card { background: white; border-radius: 10px; padding: 12px 5px; text-align: center; border-bottom: 4px solid var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .stat-card .lbl { display: block; font-size: 0.65rem; color: #666; margin-bottom: 5px; font-weight: bold; }
+        .stat-card .val { display: block; font-size: 1.2rem; font-weight: bold; color: var(--primary); }
+        .content-wrapper { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
+        .quiz-card { background: var(--white); width: 92%; max-width: 800px; border-radius: 15px; padding: 25px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); position: relative; border-right: 8px solid var(--primary); }
+        .q-number { position: absolute; top: 15px; left: -15px; background: var(--light-blue); color: #0369a1; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: bold; box-shadow: 2px 2px 5px rgba(0,0,0,0.1); border: 2px solid white; }
+        .question-text { font-size: 1.1rem; font-weight: bold; color: #2c3e50; margin-bottom: 12px; text-align: left; direction: ltr; padding-left: 20px; }
+        .options-list { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn { background: #f8fafc; border: 2px solid #e2e8f0; padding: 15px; border-radius: 12px; cursor: pointer; font-size: 1.1rem; font-weight: bold; transition: 0.3s; color: #475569; }
+        .correct-opt { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; }
+        .wrong-opt { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; }
+        .explanation-box { margin-top: 15px; padding: 15px; background-color: var(--exp-bg); border-radius: 10px; border-right: 6px solid #fbc02d; font-size: 0.95rem; color: #333; display: none; line-height: 1.5; text-align: right; }
+        .badge-true { color: #2ecc71; } .badge-false { color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div class="fixed-header">
+        <div class="stats-grid">
+            <div class="stat-card"><span class="lbl">الأسئلة</span><span class="val">50</span></div>
+            <div class="stat-card"><span class="lbl">تم الحل</span><span class="val" id="answeredCount">0</span></div>
+            <div class="stat-card"><span class="lbl">صحيح</span><span class="val" style="color: var(--success);" id="correctCount">0</span></div>
+            <div class="stat-card"><span class="lbl">النسبة</span><span class="val" style="color: #e67e22;" id="rate">0%</span></div>
+        </div>
+    </div>
+    <div class="content-wrapper"><div id="quiz-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div></div>
+
+<script>
+const questions = [
+    { q: "Barrier of communication related to the sender is lack of interest.", c: "T", exp: "عدم اهتمام المرسل بالموضوع أو الجمهور يعتبر عائقاً أساسياً." },
+    { q: "Making inappropriate use of medical terminology is considered as a barrier of communication", c: "T", exp: "المصطلحات الطبية المعقدة تمنع المريض أو الجمهور العادي من فهم الرسالة." },
+    { q: "Nonverbal communication uses words.", c: "F", exp: "التواصل غير اللفظي يعتمد على الجسد والوجه والعين، وليس الكلمات." },
+    { q: "Proper questioning is a barrier of communication", c: "F", exp: "إلقاء الأسئلة بشكل صحيح يسهل التواصل ولا يعيقه." },
+    { q: "Motivation is external force.", c: "F", exp: "التحفيز هو قوة داخلية (Internal Force) تحرك الشخص." },
+    { q: "Anxiety is barrier of communication.", c: "T", exp: "القلق والتوتر يشتتان الانتباه ويمنعان وصول الرسالة." },
+    { q: "Improper channel of communication is a barrier of communication channel.", c: "T", exp: "اختيار وسيلة تواصل غير ملائمة يعيق العملية." },
+    { q: "Do not react instantly in anger is essential of good communication.", c: "T", exp: "التحكم في الغضب ضروري للحفاظ على جودة التواصل." },
+    { q: "Nonverbal communication is more reliable than verbal.", c: "T", exp: "لغة الجسد أصدق لأنها تعبر عن المشاعر الحقيقية بشكل لا إرادي." },
+    { q: "Downward communication is from senior to junior", c: "T", exp: "النازل يكون من المستويات الإدارية الأعلى للمرؤوسين." },
+    { q: "Person has good conscious control over non-verbal communication", c: "F", exp: "الإنسان غالباً لا يملك سيطرة واعية كاملة على لغة جسده." },
+    { q: "Nonverbal communication gives direct question", c: "F", exp: "لغة الجسد تعطي انطباعات ومشاعر ولكنها لا تطرح أسئلة مباشرة." },
+    { q: "Motivation is internal force start with dream", c: "T", exp: "التحفيز يبدأ برغبة أو حلم داخلي يحرك الإنسان." },
+    { q: "Body language is considered nonverbal communication", c: "T", exp: "حركات الجسد هي الركيزة الأساسية للتواصل غير اللفظي." },
+    { q: "Touch is considered verbal communication", c: "F", exp: "اللمس هو تواصل غير لفظي (Non-verbal)." },
+    { q: "Touch is nonverbal communication", c: "T", exp: "صحيح، اللمس وسيلة تعبير قوية بدون كلمات." },
+    { q: "Verbal communication uses words and voice", c: "T", exp: "التواصل اللفظي يشمل الكلمات المنطوقة والمكتوبة." },
+    { q: "Barriers of communication is uncomfortable sitting", c: "T", exp: "المكان غير المريح يشتت تركيز المستقبل." },
+    { q: "Good light consider essential for communication", c: "T", exp: "الإضاءة مهمة لرؤية التعبيرات والوضوح." },
+    { q: "Teacher is sender", c: "T", exp: "في العملية التعليمية، المعلم هو مصدر المعلومة (المرسل)." },
+    { q: "Student is receiver", c: "T", exp: "الطالب هو من يتلقى المعلومة ويفهمها." },
+    { q: "Message should be clear and meaningful", c: "T", exp: "الوضوح والمعنى هما جوهر الرسالة الناجحة." },
+    { q: "Unrelevant message is barrier of communication", c: "T", exp: "إذا كانت الرسالة لا تهم المستقبل، فلن ينتبه لها." },
+    { q: "Communication is basic component of human relationship", c: "T", exp: "لا توجد علاقة إنسانية بدون تواصل." },
+    { q: "Nonverbal communication represent 90% of communication", c: "T", exp: "الأبحاث تشير إلى أن الغالبية العظمى من التواصل غير لفظي." },
+    { q: "Nonverbal communication represent 10% of communication", c: "F", exp: "خطأ، النسبة أكبر من ذلك بكثير." },
+    { q: "Nonverbal communication needs good observation and analysis", c: "T", exp: "فهم لغة الجسد يتطلب دقة ملاحظة عالية." },
+    { q: "Good communicator recognize the clients needs", c: "T", exp: "المتواصل الجيد يركز على ما يحتاجه المريض أو الجمهور." },
+    { q: "Important communication brings patient satisfaction", c: "T", exp: "التواصل الجيد يرفع نسبة رضا المريض عن الخدمة." },
+    { q: "Good communication decreases the medicolegal consequences", c: "T", exp: "التواصل الواضح يقلل من الأخطاء والمساءلة القانونية." },
+    { q: "Good communicator can get adequate electronic and written records", c: "T", exp: "القدرة على التوثيق هي جزء من مهارات التواصل." },
+    { q: "Receiver is the person to home message is directed", c: "T", exp: "المستقبل هو الوجهة التي تستهدفها الرسالة." },
+    { q: "Sender is the person initiating the conversation", c: "T", exp: "المرسل هو من يبدأ عملية التواصل." },
+    { q: "Verbal communication needs active listening", c: "T", exp: "الاستماع النشط ضروري لفهم الكلمات المنطوقة." },
+    { q: "Take risk and set a major goal is base of motivation", c: "T", exp: "الطموح والمخاطرة هما وقود الدافعية." },
+    { q: "Health education help people to make decision about their health", c: "T", exp: "هدف التثقيف هو تمكين الناس من اتخاذ قرارات صحيحة." },
+    { q: "Major goal of health education is to prevent chronic preventable disease", c: "T", exp: "الوقاية من الأمراض المزمنة هي الغاية الكبرى." },
+    { q: "As regard rules of motivation, learn how to learn", c: "T", exp: "تعلم كيفية التعلم هو مهارة تحفيزية مستدامة." },
+    { q: "As regards rules of motivation socialize with other of the same interest", c: "T", exp: "التواجد مع أشخاص لهم نفس الأهداف يزيد التحفيز." },
+    { q: "Put major goals and take risk to motivate", c: "T", exp: "الأهداف الكبيرة تثير الحماس والدافعية." },
+    { q: "Bad light is bad for educational learning", c: "T", exp: "الإضاءة السيئة تسبب التعب البصري وضعف التركيز." },
+    { q: "Take risk to achieve major goals is not a motivator", c: "F", exp: "بالعكس، المخاطرة نحو هدف كبير هي من أكبر المحفزات." },
+    { q: "Educational objectives should not be measurable", c: "F", exp: "خطأ، الأهداف التعليمية يجب أن تكون قابلة للقياس (Measurable)." },
+    { q: "Sources of motivation are social and behavioral", c: "T", exp: "هذه من المصادر الأساسية للدافعية البشرية." },
+    { q: "Health educator cannot design health programs", c: "F", exp: "خطأ، تصميم البرامج الصحية هو جوهر عمل المثقف الصحي." },
+    { q: "Health educators improve community health", c: "T", exp: "هذا هو الدور الأساسي والنبيل لعملهم." },
+    { q: "Do not go to the conclusion is essential for good communication", c: "T", exp: "يجب الاستماع كاملاً قبل إطلاق الأحكام." },
+    { q: "Do not interrupt the speakers is essential for good communication", c: "T", exp: "المقاطعة تقطع حبل الأفكار وتعتبر عائقاً." },
+    { q: "React instantly in anger", c: "F", exp: "خطأ، رد الفعل الغاضب الفوري يدمر عملية التواصل." },
+    { q: "Do not react instantly in anger", c: "T", exp: "صحيح، التروي هو مفتاح التواصل المهني." }
+];
+
+let stats = { answered: 0, correct: 0 };
+
+function buildQuiz() {
+    const container = document.getElementById("quiz-container");
+    container.innerHTML = "";
+    questions.forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "quiz-card";
+        card.innerHTML = `
+            <div class="q-number">${i+1}</div>
+            <div class="question-text">${item.q}</div>
+            <div class="options-list">
+                <button class="option-btn" onclick="checkAns(${i}, 'T', this)">True (صح)</button>
+                <button class="option-btn" onclick="checkAns(${i}, 'F', this)">False (خطأ)</button>
+            </div>
+            <div class="explanation-box" id="exp-${i}"><b>💡 التفسير:</b> ${item.exp}</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function checkAns(qIdx, userAns, btn) {
+    const card = btn.parentElement;
+    const btns = card.querySelectorAll(".option-btn");
+    if(btns[0].disabled) return;
+    
+    btns.forEach(b => b.disabled = true);
+    const correctAns = questions[qIdx].c;
+    document.getElementById(`exp-${qIdx}`).style.display = "block";
+    stats.answered++;
+
+    if(userAns === correctAns) {
+        btn.classList.add("correct-opt");
+        stats.correct++;
+    } else {
+        btn.classList.add("wrong-opt");
+        btns[correctAns === 'T' ? 0 : 1].classList.add("correct-opt");
+    }
+    updateStatsUI();
+}
+
+function updateStatsUI() {
+    document.getElementById("answeredCount").innerText = stats.answered;
+    document.getElementById("correctCount").innerText = stats.correct;
+    let rate = stats.answered > 0 ? Math.round((stats.correct / stats.answered) * 100) : 0;
+    document.getElementById("rate").innerText = rate + "%";
+}
+
+window.onload = buildQuiz;
+</script>
+</body>
+</html>
